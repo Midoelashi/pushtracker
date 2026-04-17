@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pushup Rank Grind</title>
+    <style>
+        :root {
+            --bg: #0b0d11;
+            --card: #1a1d24;
+            --rl-blue: #0094ff;
+            --text: #ffffff;
+            --accent: #00ffcc;
+            --danger: #ff4d4d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Rank Colors */
+        .rank-Bronze { color: #cd7f32; }
+        .rank-Silver { color: #c0c0c0; }
+        .rank-Gold { color: #ffd700; }
+        .rank-Platinum { color: #a0b2c6; }
+        .rank-Diamond { color: #b9f2ff; }
+        .rank-Champion { color: #9d5ba3; }
+        .rank-Grand-Champion { color: #ff3c3c; }
+        .rank-Supersonic-Legend { color: #ffffff; text-shadow: 0 0 10px #fff; }
+
+        .leaderboard {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .player-card {
+            background: var(--card);
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 20px;
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .player-card.winning { border-color: var(--accent); box-shadow: 0 0 20px rgba(0, 255, 204, 0.2); }
+
+        .rank-name { font-size: 1.8rem; font-weight: bold; margin: 10px 0; min-height: 1.5em; }
+        .xp-bar-container { background: #333; height: 15px; border-radius: 10px; margin: 15px 0; overflow: hidden; border: 1px solid #444; }
+        .xp-bar { background: linear-gradient(90deg, var(--rl-blue), var(--accent)); height: 100%; width: 0%; transition: width 0.5s ease-out; }
+
+        .controls { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+        .input-row { display: flex; gap: 10px; width: 100%; justify-content: center; }
+        
+        input { padding: 12px; border-radius: 8px; border: 1px solid #444; background: #2a2e38; color: white; width: 80px; text-align: center; font-size: 1.1rem; }
+        
+        button { padding: 12px 18px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; transition: transform 0.1s; }
+        button:active { transform: scale(0.9); }
+        
+        .btn-add { background: var(--rl-blue); color: white; flex-grow: 1; }
+        .btn-rem { background: transparent; border: 1px solid var(--danger); color: var(--danger); font-size: 0.8rem; width: 100%; }
+        .btn-rem:hover { background: var(--danger); color: white; }
+
+        .total-count { font-size: 3rem; font-weight: 900; margin: 5px 0; }
+
+        /* CELEBRATION OVERLAY */
+        #celebration {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            animation: fadeIn 0.5s;
+        }
+
+        .rank-up-text { font-size: 4rem; font-weight: 900; color: gold; text-transform: uppercase; margin: 0; }
+        .rank-up-name { font-size: 2.5rem; color: white; margin-bottom: 20px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .animate-pulse { animation: pulse 1s infinite; }
+    </style>
+</head>
+<body>
+
+    <h1>Pushup Rank Grind</h1>
+
+    <div class="leaderboard">
+        <!-- Player 1 -->
+        <div id="card-p1" class="player-card">
+            <h2 id="name-p1">Mido #1</h2>
+            <div id="rank-p1" class="rank-name">Unranked</div>
+            <div id="total-p1" class="total-count">0</div>
+            <div class="xp-bar-container"><div id="bar-p1" class="xp-bar"></div></div>
+            <div id="status-p1" style="font-style: italic; color: #888; height: 20px;"></div>
+            <div class="controls">
+                <div class="input-row">
+                    <input type="number" id="input-p1" placeholder="Amt">
+                    <button class="btn-add" onclick="modify('p1', 'add')">ADD</button>
+                </div>
+                <button class="btn-rem" onclick="modify('p1', 'sub')">Remove Accident</button>
+            </div>
+        </div>
+
+        <!-- Player 2 -->
+        <div id="card-p2" class="player-card">
+            <h2 id="name-p2">Ali</h2>
+            <div id="rank-p2" class="rank-name">Unranked</div>
+            <div id="total-p2" class="total-count">0</div>
+            <div class="xp-bar-container"><div id="bar-p2" class="xp-bar"></div></div>
+            <div id="status-p2" style="font-style: italic; color: #888; height: 20px;"></div>
+            <div class="controls">
+                <div class="input-row">
+                    <input type="number" id="input-p2" placeholder="Amt">
+                    <button class="btn-add" onclick="modify('p2', 'add')">ADD</button>
+                </div>
+                <button class="btn-rem" onclick="modify('p2', 'sub')">Remove Accident</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Screen -->
+    <div id="celebration" onclick="closeCelebration()">
+        <h3 style="color: var(--rl-blue); margin: 0;">NEW RANK REACHED!</h3>
+        <h1 class="rank-up-text animate-pulse">RANK UP</h1>
+        <div id="new-rank-display" class="rank-up-name">Rank Name</div>
+        <p style="color: #888;">Click anywhere to continue</p>
+    </div>
+
+    <script>
+        const RANKS = [
+            { name: "Bronze", min: 0 },
+            { name: "Silver", min: 500 },
+            { name: "Gold", min: 1500 },
+            { name: "Platinum", min: 4000 },
+            { name: "Diamond", min: 10000 },
+            { name: "Champion", min: 20000 },
+            { name: "Grand Champion", min: 35000 },
+            { name: "Supersonic Legend", min: 50000 }
+        ];
+
+        let players = {
+            p1: JSON.parse(localStorage.getItem('p1_v2')) || { total: 0, lastRank: "Bronze" },
+            p2: JSON.parse(localStorage.getItem('p2_v2')) || { total: 0, lastRank: "Bronze" }
+        };
+
+        function getRankInfo(total) {
+            let current = RANKS[0];
+            let next = RANKS[1];
+            for(let i = 0; i < RANKS.length; i++) {
+                if(total >= RANKS[i].min) {
+                    current = RANKS[i];
+                    next = RANKS[i+1] || { name: "MAX", min: 50000 };
+                }
+            }
+            return { current, next };
+        }
+
+        function updateUI() {
+            Object.keys(players).forEach(id => {
+                const info = getRankInfo(players[id].total);
+                
+                // Rank Text & Color
+                const rankEl = document.getElementById(`rank-${id}`);
+                rankEl.innerText = info.current.name;
+                rankEl.className = `rank-name rank-${info.current.name.replace(' ', '-')}`;
+
+                document.getElementById(`total-${id}`).innerText = players[id].total.toLocaleString();
+                
+                // Progress Bar
+                let range = info.next.min - info.current.min;
+                let prog = ((players[id].total - info.current.min) / range) * 100;
+                document.getElementById(`bar-${id}`).style.width = Math.min(100, Math.max(0, prog)) + "%";
+
+                // Check for Rank Up Celebration
+                if (info.current.name !== players[id].lastRank && players[id].total > 0) {
+                    showCelebration(id, info.current.name);
+                    players[id].lastRank = info.current.name;
+                    save();
+                }
+            });
+
+            // Leaderboard logic
+            const d = Math.abs(players.p1.total - players.p2.total);
+            const p1L = players.p1.total >= players.p2.total;
+            document.getElementById('status-p1').innerText = players.p1.total === players.p2.total ? "Tied!" : (p1L ? `${d} ahead` : `${d} behind`);
+            document.getElementById('status-p2').innerText = players.p1.total === players.p2.total ? "Tied!" : (!p1L ? `${d} ahead` : `${d} behind`);
+            document.getElementById('card-p1').classList.toggle('winning', p1L && players.p1.total !== players.p2.total);
+            document.getElementById('card-p2').classList.toggle('winning', !p1L && players.p1.total !== players.p2.total);
+        }
+
+        function modify(id, type) {
+            const val = parseInt(document.getElementById(`input-${id}`).value);
+            if (!val || val < 0) return;
+            
+            if (type === 'add') players[id].total += val;
+            else players[id].total = Math.max(0, players[id].total - val);
+            
+            document.getElementById(`input-${id}`).value = "";
+            save();
+            updateUI();
+        }
+
+        function save() {
+            localStorage.setItem('p1_v2', JSON.stringify(players.p1));
+            localStorage.setItem('p2_v2', JSON.stringify(players.p2));
+        }
+
+        function showCelebration(id, rankName) {
+            const name = document.getElementById(`name-${id}`).innerText;
+            document.getElementById('new-rank-display').innerText = `${name} is now ${rankName}!`;
+            document.getElementById('celebration').style.display = 'flex';
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebration').style.display = 'none';
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
